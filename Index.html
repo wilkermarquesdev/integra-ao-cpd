@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integração CPD & Segurança da Informação | Grupo Evoluções</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bgMain: '#090d16',
+            bgCard: '#121a2b',
+            brandBlue: '#1d4ed8',
+            brandRed: '#dc2626',
+            accentCyan: '#06b6d4',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Configurações base */
+    html, body {
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fundo sutil de grade cibernética com brilho azul e vermelho da marca */
+    .cyber-grid {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(29, 78, 216, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    }
+
+    /* Cards com efeito glassmorphism corporativo */
+    .glass-card {
+      background: rgba(18, 26, 43, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Transição suave entre slides */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+      animation: slideFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scrollbar discreta para telas menores */
+    .slide-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+    .slide-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+
+    /* Interatividade dos nós SVG da Tríade CIA */
+    .cia-svg-node {
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .cia-svg-node:hover .node-circle {
+      filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.7));
+    }
+    .cia-svg-node.active .node-circle {
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 16px rgba(6, 182, 212, 0.85));
+    }
+  </style>
+</head>
+<body class="cyber-grid flex flex-col h-screen w-screen select-none">
+
+  <!-- Definição SVG reutilizável da Logo Oficial Grupo Evoluções -->
+  <svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="logo-grupo-evolucoes" viewBox="0 0 120 105">
+      <!-- Fita Branca (Esquerda externa + Base interna) -->
+      <path d="M60 6 L20 79 L71 79 L66 70 L34 70 L65 15 Z" fill="#FFFFFF"/>
+      <!-- Fita Azul (Esquerda interna + Direita externa) -->
+      <path d="M67.5 18.5 L40.5 66 L51.5 66 L67.5 38 L98 93 L109 93 Z" fill="#153278"/>
+      <!-- Fita Vermelha (Base externa + Direita interna) -->
+      <path d="M12 93 L93.5 93 L66.5 44.5 L61.5 53.5 L78 83.5 L17.5 83.5 Z" fill="#F0141E"/>
+    </symbol>
+  </svg>
+
+  <!-- Barra de Progresso Superior Animada -->
+  <div class="fixed top-0 left-0 w-full h-1.5 bg-white/10 z-50">
+    <div id="progressBar" class="h-full bg-gradient-to-r from-[#1d4ed8] via-[#06b6d4] to-[#dc2626] transition-all duration-300" style="width: 4.16%;"></div>
+  </div>
+
+  <!-- Cabeçalho Fixo -->
+  <header class="w-full px-4 sm:px-8 py-3 flex items-center justify-between border-b border-white/10 bg-[#090d16]/85 backdrop-blur-md z-40 shrink-0">
+    <!-- Logo Vetorial Oficial + Marca -->
+    <div class="flex items-center gap-3 cursor-pointer" onclick="goToSlide(0)" title="Voltar ao início">
+      <div class="w-9 h-9 rounded-lg bg-black border border-white/15 flex items-center justify-center p-1 shadow-md shrink-0">
+        <svg class="w-full h-full" aria-label="Logo Grupo Evoluções">
+          <use href="#logo-grupo-evolucoes"/>
+        </svg>
+      </div>
+      <div class="leading-tight hidden sm:block">
+        <p class="text-xs font-extrabold tracking-widest text-white uppercase">Grupo Evoluções</p>
+        <p class="text-[10px] text-slate-400 tracking-wide">Soluções Inteligentes • CPD</p>
+      </div>
+    </div>
+
+    <!-- Indicador da Seção Atual -->
+    <div class="hidden md:flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300">
+      <span class="w-2 h-2 rounded-full bg-[#06b6d4] animate-pulse"></span>
+      <span id="sectionBadge">1. Boas-Vindas & Cenário Atual</span>
+    </div>
+
+    <!-- Controles do Cabeçalho -->
+    <div class="flex items-center gap-2">
+      <span id="slideCounterTop" class="text-xs font-mono text-slate-300 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">Slide 01 / 24</span>
+      <button id="btnIndex" onclick="toggleMenu()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition" title="Abrir Índice de Slides (Tecla M)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="hidden sm:inline">Índice</span>
+      </button>
+      <button id="btnFullscreen" onclick="toggleFullscreen()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition" title="Tela Cheia (Tecla F)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Container Principal dos 24 Slides -->
+  <main id="slidesContainer" class="flex-1 relative overflow-hidden flex items-center justify-center p-4 sm:p-8">
+
+    <!-- Marca d'água discreta da Logo Oficial em todos os slides -->
+    <div class="pointer-events-none fixed bottom-16 right-5 z-30 hidden sm:flex items-center gap-2 opacity-25">
+      <svg class="w-7 h-7" aria-hidden="true">
+        <use href="#logo-grupo-evolucoes"/>
+      </svg>
+    </div>
+
+    <!-- ==================== SLIDE 1: CAPA & INSTRUTOR ==================== -->
+    <section class="slide active w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Capa & Instrutor">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1d4ed8]/20 border border-[#1d4ed8]/40 text-[#06b6d4] text-xs font-semibold uppercase tracking-wider">
+            Treinamento Institucional Obrigatório
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-black border border-white/15 flex items-center justify-center p-2.5 shadow-[0_0_30px_rgba(21,50,120,0.45)] shrink-0">
+              <svg class="w-full h-full" aria-label="Logo Oficial Grupo Evoluções">
+                <use href="#logo-grupo-evolucoes"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold tracking-[0.22em] text-white uppercase">Grupo Evoluções</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Soluções Inteligentes</p>
+            </div>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+            Integração CPD & <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#06b6d4] via-blue-400 to-[#dc2626]">Segurança da Informação</span>
+          </h1>
+          <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+            Diretrizes essenciais de tecnologia, proteção de dados, cenários reais de ameaças, uso correto de equipamentos e canais oficiais de comunicação.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#1d4ed8] via-[#06b6d4] to-[#dc2626]"></div>
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-[#1d4ed8] to-[#090d16] border border-white/15 flex items-center justify-center text-xl font-extrabold text-white shadow-lg">
+                WJ
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-white">Wilker José</h3>
+                <p class="text-sm text-[#06b6d4] font-semibold">Encarregado de CPD</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Especialista em TI com anos de carreira. Domínio em <strong class="text-white">segurança de dados, redes, servidores e gestão de equipes de TI</strong>.
+            </p>
+            <div class="space-y-2.5 pt-4 border-t border-white/10">
+              <div class="flex items-start gap-2.5 text-sm text-slate-200">
+                <svg class="w-5 h-5 text-[#06b6d4] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                <span>Graduação em Análise de Sistemas</span>
+              </div>
+              <div class="flex items-start gap-2.5 text-sm text-slate-200">
+                <svg class="w-5 h-5 text-[#dc2626] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span>Pós-Graduação em Segurança da Informação</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: ABERTURA SEGURANÇA ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4 text-center" data-section="1. Boas-Vindas & Cenário Atual" data-title="Segurança da Informação">
+      <div class="space-y-8">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-widest">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Sistema Protegido • Monitoramento Ativo
+        </div>
+        <h2 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
+          Segurança da Informação
+        </h2>
+        <p class="text-lg sm:text-xl text-[#06b6d4] font-medium tracking-wide">
+          Proteção de Dados &nbsp;|&nbsp; Privacidade &nbsp;|&nbsp; Resiliência Cibernética
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pt-4">
+          <div class="glass-card rounded-xl p-5 flex flex-col items-center gap-3 hover:border-[#06b6d4]/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-[#06b6d4]/15 text-[#06b6d4] flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+            <span class="text-sm font-semibold text-white">Monitoramento 24/7</span>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex flex-col items-center gap-3 hover:border-[#1d4ed8]/60 transition">
+            <div class="w-11 h-11 rounded-xl bg-[#1d4ed8]/20 text-blue-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <span class="text-sm font-semibold text-white">Criptografia</span>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex flex-col items-center gap-3 hover:border-[#06b6d4]/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-[#06b6d4]/15 text-[#06b6d4] flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            </div>
+            <span class="text-sm font-semibold text-white">Cloud Security</span>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex flex-col items-center gap-3 hover:border-[#dc2626]/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-[#dc2626]/15 text-red-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-sm font-semibold text-white">Proteção de Endpoints</span>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex flex-col items-center gap-3 col-span-2 sm:col-span-1 hover:border-emerald-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </div>
+            <span class="text-sm font-semibold text-white">Autenticação 2FA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: FUNDAMENTOS ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Fundamentos da Segurança">
+      <div class="space-y-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Fundamentos</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white">O que é Segurança da Informação?</h2>
+
+        <div class="glass-card rounded-2xl p-6 sm:p-10 border-l-4 border-l-[#1d4ed8]">
+          <p class="text-xl sm:text-2xl text-slate-100 font-medium leading-relaxed">
+            “É o conjunto de <span class="text-[#06b6d4] font-semibold">ações adotadas estrategicamente</span> para controlar e evitar riscos de roubo, danos e perdas de <span class="text-white font-semibold">dados, dispositivos, servidores, sistemas e redes</span>.”
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-[#1d4ed8]">
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-1">Pilar 01</p>
+            <h3 class="text-base font-bold text-white">Prevenção de Riscos</h3>
+            <p class="text-sm text-slate-400 mt-1">Antecipar vulnerabilidades antes que gerem impactos financeiros ou operacionais.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-[#06b6d4]">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#06b6d4] mb-1">Pilar 02</p>
+            <h3 class="text-base font-bold text-white">Proteção de Ativos</h3>
+            <p class="text-sm text-slate-400 mt-1">Resguardar dados de clientes, computadores, redes e servidores corporativos.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-[#dc2626]">
+            <p class="text-xs font-bold uppercase tracking-wider text-red-400 mb-1">Pilar 03</p>
+            <h3 class="text-base font-bold text-white">Cultura Coletiva</h3>
+            <p class="text-sm text-slate-400 mt-1">A tecnologia protege, mas a atenção de cada colaborador é a primeira barreira.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: POR QUE É IMPORTANTE ==================== -->
+    <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Por que é Importante?">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Impacto Corporativo</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Por que a Segurança da Informação é Importante?</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-6 flex gap-4 items-start hover:border-[#1d4ed8]/60 transition">
+            <div class="w-12 h-12 rounded-xl bg-[#1d4ed8]/20 text-blue-400 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">1. Proteção de Dados Sensíveis</h3>
+              <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Evita o roubo, a perda ou o acesso não autorizado a informações pessoais, estratégicas e financeiras.</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 flex gap-4 items-start hover:border-[#06b6d4]/60 transition">
+            <div class="w-12 h-12 rounded-xl bg-[#06b6d4]/20 text-[#06b6d4] flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">2. Garantia da Tríade Básica</h3>
+              <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Assegura <strong class="text-white">confidencialidade</strong> (acesso restrito), <strong class="text-white">integridade</strong> (sem alterações indevidas) e <strong class="text-white">disponibilidade</strong> (sistemas ativos).</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 flex gap-4 items-start hover:border-emerald-500/60 transition">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">3. Continuidade dos Negócios</h3>
+              <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Impede paradas bruscas e prejuízos operacionais causados por ataques cibernéticos ou falhas técnicas.</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 flex gap-4 items-start hover:border-[#dc2626]/60 transition">
+            <div class="w-12 h-12 rounded-xl bg-[#dc2626]/20 text-red-400 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">4. Conformidade Legal (LGPD)</h3>
+              <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">Cumpre exigências legais como a LGPD no Brasil, evitando multas severas e danos à reputação da marca.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 (NOVO): CENÁRIO REAL NO BRASIL (DADOS 2025-2026) ==================== -->
+    <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Cenário Real no Brasil (2025–2026)" data-badge="Dados Reais">
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 text-xs font-bold uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+              Dados Reais 2025–2026
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1.5">Cenário Real de Ameaças no Brasil</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-xs">Por que a segurança cibernética deixou de ser opcional e virou prioridade diária.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- KPI 1 -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-[#dc2626] relative overflow-hidden">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Tentativas de Ataque no Brasil (2025)</p>
+            <p class="text-4xl sm:text-5xl font-black text-red-400 mt-2 tracking-tight">753,8 Bilhões</p>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">de tentativas de invasões cibernéticas registradas no país em um único ano.</p>
+            <p class="text-[11px] text-slate-500 mt-3 font-mono">Fonte: Fortinet / FortiGuard Labs 2026</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-amber-400 relative overflow-hidden">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Média Semanal por Organização</p>
+            <p class="text-4xl sm:text-5xl font-black text-amber-400 mt-2 tracking-tight">~4.000 <span class="text-xl font-bold text-amber-300">/semana</span></p>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">Alta de <strong class="text-white">+25% em um ano</strong> no Brasil — muito acima da média global de 2.550 ataques/semana.</p>
+            <p class="text-[11px] text-slate-500 mt-3 font-mono">Fonte: Check Point Research (Nov/2026)</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-[#06b6d4] relative overflow-hidden">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ransomware & Quebra de Senhas</p>
+            <div class="flex flex-wrap items-baseline gap-3 mt-2">
+              <span class="text-3xl sm:text-4xl font-black text-[#06b6d4]">35 mil</span>
+              <span class="text-sm text-slate-400">ransomwares</span>
+              <span class="text-slate-600">|</span>
+              <span class="text-3xl sm:text-4xl font-black text-white">1,4 Bi</span>
+              <span class="text-sm text-slate-400">força bruta (+70%)</span>
+            </div>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">Explosão de ataques automatizados tentando adivinhar senhas fracas em empresas brasileiras.</p>
+            <p class="text-[11px] text-slate-500 mt-3 font-mono">Fonte: Fortinet 2026</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-[#1d4ed8] relative overflow-hidden">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Custo Médio Global de uma Violação</p>
+            <p class="text-4xl sm:text-5xl font-black text-blue-400 mt-2 tracking-tight">US$ 4,99 Mi</p>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">Recorde histórico (<strong class="text-white">+12%</strong>), com <strong class="text-white">39%</strong> dos casos envolvendo sequestro de dados (ransomware).</p>
+            <p class="text-[11px] text-slate-500 mt-3 font-mono">Fonte: IBM Cost of a Data Breach 2026</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 (NOVO): PRINTS DE NOTÍCIAS REAIS ==================== -->
+    <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Na Prática: Notícias Reais" data-badge="Prints">
+      <div class="space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Aconteceu de Verdade</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Na Prática: Notícias Reais que Provam o Risco</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Print 1: ANPD -->
+          <article class="rounded-2xl overflow-hidden bg-[#0f172a] border border-white/15 flex flex-col shadow-xl">
+            <!-- Mini barra de navegador -->
+            <div class="bg-[#1e293b] px-3 py-2 flex items-center gap-2 border-b border-white/10">
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              </div>
+              <div class="flex-1 bg-[#0b1120] rounded px-2 py-0.5 text-[10px] text-slate-400 font-mono truncate flex items-center gap-1">
+                <span class="text-emerald-400">🔒</span> gov.br/anpd/pt-br/noticias
+              </div>
+            </div>
+            <!-- Corpo da notícia -->
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-blue-600/25 text-blue-300 font-bold uppercase">Gov.br • ANPD</span>
+                  <span class="text-slate-400 font-mono">25/08/2026</span>
+                </div>
+                <h3 class="text-base font-extrabold text-white leading-snug">
+                  ANPD aplica multa recorde de R$ 153,7 milhões por falhas na proteção de dados (LGPD)
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Órgão sai da fase de advertências simbólicas e endurece fiscalização sobre vazamentos e falta de governança de dados pessoais.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#1d4ed8]/15 border border-[#1d4ed8]/40">
+                <p class="text-[11px] font-bold uppercase text-[#06b6d4]">Lição para o Grupo Evoluções</p>
+                <p class="text-xs text-slate-200 mt-0.5">Cumprir a LGPD e proteger dados de clientes evita sanções severas.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Print 2: Check Point -->
+          <article class="rounded-2xl overflow-hidden bg-[#0f172a] border border-white/15 flex flex-col shadow-xl">
+            <div class="bg-[#1e293b] px-3 py-2 flex items-center gap-2 border-b border-white/10">
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              </div>
+              <div class="flex-1 bg-[#0b1120] rounded px-2 py-0.5 text-[10px] text-slate-400 font-mono truncate flex items-center gap-1">
+                <span class="text-emerald-400">🔒</span> revistati.com.br/ciberseguranca
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">Revista TI • Check Point</span>
+                  <span class="text-slate-400 font-mono">19/11/2026</span>
+                </div>
+                <h3 class="text-base font-extrabold text-white leading-snug">
+                  Ataques cibernéticos no Brasil crescem 25% e chegam a quase 4 mil por semana
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Brasil supera a média mundial; engenharia social, phishing e credenciais roubadas lideram as invasões corporativas.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35">
+                <p class="text-[11px] font-bold uppercase text-amber-400">Lição para o Grupo Evoluções</p>
+                <p class="text-xs text-slate-200 mt-0.5">Nenhuma empresa está imune — a atenção do colaborador é a primeira barreira.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Print 3: Fortinet -->
+          <article class="rounded-2xl overflow-hidden bg-[#0f172a] border border-white/15 flex flex-col shadow-xl">
+            <div class="bg-[#1e293b] px-3 py-2 flex items-center gap-2 border-b border-white/10">
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              </div>
+              <div class="flex-1 bg-[#0b1120] rounded px-2 py-0.5 text-[10px] text-slate-400 font-mono truncate flex items-center gap-1">
+                <span class="text-emerald-400">🔒</span> portalseguranca.com.br/fortinet
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold uppercase">Portal Segurança • Fortinet</span>
+                  <span class="text-slate-400 font-mono">2026</span>
+                </div>
+                <h3 class="text-base font-extrabold text-white leading-snug">
+                  Brasil soma 753,8 bilhões de tentativas de invasão e explosão de 535% em malwares
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Arquivos maliciosos, links falsos e ataques de ransomware paralisam operações inteiras em minutos.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-red-500/10 border border-red-500/35">
+                <p class="text-[11px] font-bold uppercase text-red-400">Lição para o Grupo Evoluções</p>
+                <p class="text-xs text-slate-200 mt-0.5">Por isso o uso exclusivo dos servidores, antivírus e bloqueio de pen drives são regras rígidas.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: TRÍADE CIA (SVG INTERATIVO) ==================== -->
+    <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="2. A Tríade CIA & Medidas de Proteção" data-title="A Tríade CIA (Interativo)">
+      <div class="space-y-5">
+        <div class="text-center">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Diagrama Interativo • Clique nos vértices</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">A Tríade CIA da Segurança da Informação</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Diagrama Triangular SVG Clicável -->
+          <div class="lg:col-span-6 flex items-center justify-center">
+            <svg viewBox="0 0 360 310" class="w-full max-w-sm h-auto drop-shadow-2xl" role="img" aria-label="Diagrama da Tríade CIA">
+              <!-- Linhas do Triângulo -->
+              <polygon points="180,45 55,255 305,255" fill="rgba(29,78,216,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="2.5"/>
+              <!-- Texto Central -->
+              <text x="180" y="182" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="2">TRÍADE</text>
+              <text x="180" y="205" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" letter-spacing="3">C • I • A</text>
+
+              <!-- Vértice Superior: Confidencialidade -->
+              <g id="ciaNodeC" class="cia-svg-node active" onclick="selectCIA('C')">
+                <circle class="node-circle" cx="180" cy="45" r="34" fill="#121a2b" stroke="#1d4ed8" stroke-width="2.5"/>
+                <text x="180" y="51" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="800">C</text>
+                <text x="180" y="96" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">Confidencialidade</text>
+              </g>
+
+              <!-- Vértice Inferior Esquerdo: Integridade -->
+              <g id="ciaNodeI" class="cia-svg-node" onclick="selectCIA('I')">
+                <circle class="node-circle" cx="55" cy="255" r="34" fill="#121a2b" stroke="#06b6d4" stroke-width="2.5"/>
+                <text x="55" y="261" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="800">I</text>
+                <text x="55" y="304" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">Integridade</text>
+              </g>
+
+              <!-- Vértice Inferior Direito: Disponibilidade -->
+              <g id="ciaNodeA" class="cia-svg-node" onclick="selectCIA('A')">
+                <circle class="node-circle" cx="305" cy="255" r="34" fill="#121a2b" stroke="#10b981" stroke-width="2.5"/>
+                <text x="305" y="261" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="800">D</text>
+                <text x="305" y="304" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">Disponibilidade</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Painel Lateral Explicativo -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 border-l-4 border-l-[#06b6d4] space-y-4">
+              <div class="flex items-center gap-3">
+                <span id="ciaBadge" class="px-3 py-1 rounded-lg bg-[#1d4ed8]/25 text-blue-300 text-xs font-bold uppercase">Pilar Selecionado</span>
+              </div>
+              <h3 id="ciaDetailTitle" class="text-2xl sm:text-3xl font-extrabold text-white">Confidencialidade</h3>
+              <p id="ciaDetailDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Garante que a informação seja acessada apenas por pessoas devidamente autorizadas, utilizando controle de acesso, autenticação (MFA) e criptografia.
+              </p>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <p class="text-xs font-bold uppercase tracking-wider text-[#06b6d4] mb-1">Exemplo no dia a dia do escritório</p>
+                <p id="ciaDetailExample" class="text-sm text-slate-200 leading-relaxed">
+                  Bloquear a tela do computador (Win + L) ao sair da mesa e nunca compartilhar sua senha de acesso com colegas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: CONFIDENCIALIDADE ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="2. A Tríade CIA & Medidas de Proteção" data-title="Confidencialidade">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-lg bg-[#1d4ed8]/25 border border-[#1d4ed8]/50 text-blue-300 text-xs font-bold uppercase">Pilar 1 de 3</span>
+          <span class="text-xs text-slate-400">Tríade CIA</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white">Confidencialidade</h2>
+        <p class="text-lg text-slate-300 max-w-3xl">
+          Garantir que a informação seja acessada <strong class="text-white">apenas por pessoas autorizadas</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+          <div class="glass-card rounded-xl p-5">
+            <h3 class="font-bold text-white text-base">Controle de Acesso</h3>
+            <p class="text-sm text-slate-400 mt-1">Definição clara de perfis e permissões por cargo e setor.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5">
+            <h3 class="font-bold text-white text-base">Autenticação / MFA</h3>
+            <p class="text-sm text-slate-400 mt-1">Senhas fortes combinadas com múltiplos fatores de verificação.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5">
+            <h3 class="font-bold text-white text-base">Criptografia</h3>
+            <p class="text-sm text-slate-400 mt-1">Proteção matemática de dados em trânsito e em repouso.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5">
+            <h3 class="font-bold text-white text-base">Classificação da Informação</h3>
+            <p class="text-sm text-slate-400 mt-1">Níveis definidos: pública, interna, confidencial e restrita.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 sm:col-span-2 border-l-4 border-l-[#06b6d4]">
+            <h3 class="font-bold text-[#06b6d4] text-base">Princípio do Menor Privilégio</h3>
+            <p class="text-sm text-slate-300 mt-1">Cada usuário recebe exclusivamente os acessos estritamente necessários para executar sua função.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: INTEGRIDADE ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="2. A Tríade CIA & Medidas de Proteção" data-title="Integridade">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-lg bg-[#06b6d4]/20 border border-[#06b6d4]/40 text-[#06b6d4] text-xs font-bold uppercase">Pilar 2 de 3</span>
+          <span class="text-xs text-slate-400">Tríade CIA</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white">Integridade</h2>
+        <p class="text-lg text-slate-300 max-w-3xl">
+          Garantir que a informação seja <strong class="text-white">exata, consistente e não sofra alterações indevidas</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="glass-card rounded-xl p-5 flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-lg bg-[#06b6d4]/15 text-[#06b6d4] font-bold flex items-center justify-center shrink-0">01</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Backup</h3>
+              <p class="text-sm text-slate-400 mt-1">Restaura dados originais e confiáveis após falhas técnicas ou exclusões acidentais.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-lg bg-[#06b6d4]/15 text-[#06b6d4] font-bold flex items-center justify-center shrink-0">02</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Assinatura Digital</h3>
+              <p class="text-sm text-slate-400 mt-1">Garante autenticidade e evidencia imediatamente qualquer alteração no documento.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-lg bg-[#06b6d4]/15 text-[#06b6d4] font-bold flex items-center justify-center shrink-0">03</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Checksum / Hash</h3>
+              <p class="text-sm text-slate-400 mt-1">Impressão digital matemática que verifica se um arquivo foi corrompido ou modificado.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-5 flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-lg bg-[#06b6d4]/15 text-[#06b6d4] font-bold flex items-center justify-center shrink-0">04</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Log de Auditoria</h3>
+              <p class="text-sm text-slate-400 mt-1">Registra e rastreia com precisão quem acessou ou alterou cada informação e quando.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: DISPONIBILIDADE ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="2. A Tríade CIA & Medidas de Proteção" data-title="Disponibilidade">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold uppercase">Pilar 3 de 3</span>
+          <span class="text-xs text-slate-400">Tríade CIA</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white">Disponibilidade</h2>
+        <p class="text-lg text-slate-300 max-w-3xl">
+          Garantir que sistemas e informações estejam <strong class="text-white">acessíveis quando necessários</strong> para usuários autorizados.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-emerald-500/60">
+            <h3 class="font-bold text-white text-base">Alta Disponibilidade / Redundância</h3>
+            <p class="text-sm text-slate-400 mt-1">Servidores redundantes para evitar quedas inesperadas na operação.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-emerald-500/60">
+            <h3 class="font-bold text-white text-base">Backup em Nuvem</h3>
+            <p class="text-sm text-slate-400 mt-1">Acesso garantido e recuperação ágil mesmo diante de falhas físicas locais.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-emerald-500/60">
+            <h3 class="font-bold text-white text-base">Balanceamento de Carga</h3>
+            <p class="text-sm text-slate-400 mt-1">Distribui os acessos simultâneos de forma equilibrada, evitando lentidão ou sobrecarga.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-emerald-500/60">
+            <h3 class="font-bold text-white text-base">Plano de Recuperação de Desastres (DRP)</h3>
+            <p class="text-sm text-slate-400 mt-1">Protocolo estruturado para restabelecer operações críticas no menor tempo possível.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: MEDIDAS DE SEGURANÇA & SENHAS ==================== -->
+    <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="2. A Tríade CIA & Medidas de Proteção" data-title="Medidas de Segurança & Senhas">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Prevenção Prática</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Medidas de Segurança & Realidade das Senhas</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-6 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+            <h3 class="text-lg font-bold text-white border-b border-white/10 pb-3">4 Ações que Sustentam a Tríade CIA</h3>
+            <ul class="space-y-4 text-sm sm:text-base text-slate-200">
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                <span><strong class="text-white">Senhas fortes + 2FA:</strong> Autenticação em dois fatores reduz drasticamente invasões.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                <span><strong class="text-white">Firewall e antivírus atualizados:</strong> Barreiras ativas contra malwares e invasões.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                <span><strong class="text-white">Backups regulares:</strong> Cópias de segurança constantes e verificadas.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                <span><strong class="text-white">Controle de acesso por nível:</strong> Permissões ajustadas exatamente à função.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 border-t-2 border-t-[#dc2626]">
+              <p class="text-3xl sm:text-4xl font-extrabold text-red-400">80%</p>
+              <p class="text-sm text-slate-300 mt-2">das invasões cibernéticas estão ligadas a senhas fracas ou credenciais roubadas.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-t-2 border-t-[#dc2626]">
+              <p class="text-3xl sm:text-4xl font-extrabold text-red-400">23,2M</p>
+              <p class="text-sm text-slate-300 mt-2">de contas invadidas usavam a senha óbvia <code class="px-1.5 py-0.5 rounded bg-white/10 text-white">123456</code>.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-t-2 border-t-amber-400">
+              <p class="text-3xl sm:text-4xl font-extrabold text-amber-400">41%</p>
+              <p class="text-sm text-slate-300 mt-2">dos profissionais admitem compartilhar senhas no ambiente de trabalho.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-t-2 border-t-amber-400">
+              <p class="text-3xl sm:text-4xl font-extrabold text-amber-400">59%</p>
+              <p class="text-sm text-slate-300 mt-2">ainda confiam apenas na memória humana para gerenciar suas senhas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: USO CORRETO DOS COMPUTADORES ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="3. Normas de Uso & Comunicação" data-title="Uso Correto dos Computadores">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Normas Internas</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Uso Correto dos Computadores</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div class="md:col-span-7 glass-card rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span>
+              Diretrizes de Uso
+            </h3>
+            <ul class="space-y-3.5 text-slate-200 text-sm sm:text-base">
+              <li class="flex items-start gap-3">
+                <span class="text-[#06b6d4] font-bold">•</span>
+                <span>Uso <strong class="text-white">exclusivo para atividades profissionais</strong>.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-[#06b6d4] font-bold">•</span>
+                <span>Diretamente relacionado à função exercida pelo colaborador.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-red-400 font-bold">✕</span>
+                <span><strong class="text-red-300">Proibido</strong> uso pessoal, jogos, downloads ou sites fora do contexto de trabalho.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-5 rounded-2xl p-6 bg-[#dc2626]/10 border border-[#dc2626]/40 flex flex-col justify-center space-y-4">
+            <div class="flex items-center gap-2.5 text-red-400">
+              <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <h3 class="text-lg font-bold uppercase tracking-wide">Sanções Previstas</h3>
+            </div>
+            <p class="text-sm text-slate-300">O descumprimento das normas sujeita o colaborador a:</p>
+            <div class="space-y-2">
+              <div class="px-3.5 py-2 rounded-lg bg-[#090d16]/70 border border-red-500/25 text-sm font-medium text-white">1. Advertência</div>
+              <div class="px-3.5 py-2 rounded-lg bg-[#090d16]/70 border border-red-500/25 text-sm font-medium text-white">2. Suspensão</div>
+              <div class="px-3.5 py-2 rounded-lg bg-[#090d16]/70 border border-red-500/25 text-sm font-medium text-white">3. Outras penalidades conforme normas internas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: CANAIS DE COMUNICAÇÃO ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="3. Normas de Uso & Comunicação" data-title="Canais de Comunicação Corporativa">
+      <div class="space-y-8 text-center">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Comunicação Eficiente</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-1">Canais de Comunicação Corporativa</h2>
+          <p class="text-slate-400 mt-2">Utilize o canal adequado para cada situação do expediente.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-7 flex flex-col items-center gap-4 hover:border-[#1d4ed8]/60 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#1d4ed8]/20 text-blue-400 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white">Rádio Comunicador</h3>
+            <p class="text-sm text-slate-400">Avisos rápidos, coordenação operacional em tempo real e emergências.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-7 flex flex-col items-center gap-4 hover:border-emerald-500/50 transition">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white">Celular / WhatsApp</h3>
+            <p class="text-sm text-slate-400">Atendimento ágil a clientes e alinhamentos profissionais internos e externos.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-7 flex flex-col items-center gap-4 hover:border-[#06b6d4]/50 transition">
+            <div class="w-14 h-14 rounded-2xl bg-[#06b6d4]/20 text-[#06b6d4] flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white">Ramal Interno</h3>
+            <p class="text-sm text-slate-400">Comunicação direta entre setores e acionamento rápido do CPD.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14: RÁDIO COMUNICADOR ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="3. Normas de Uso & Comunicação" data-title="Rádio Comunicador — Boas Práticas">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Guia Rápido</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Rádio Comunicador — Boas Práticas</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-2xl p-6 bg-emerald-500/10 border border-emerald-500/35 space-y-4">
+            <div class="flex items-center gap-2.5 text-emerald-400">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center font-bold">✓</span>
+              <h3 class="text-xl font-bold uppercase tracking-wide">Use para</h3>
+            </div>
+            <ul class="space-y-3 text-slate-200 text-sm sm:text-base">
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">•</span> Comunicação imediata</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">•</span> Coordenação de tarefas em tempo real</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">•</span> Situações operacionais ou emergenciais</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">•</span> Avisos curtos e objetivos</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl p-6 bg-red-500/10 border border-red-500/35 space-y-4">
+            <div class="flex items-center gap-2.5 text-red-400">
+              <span class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center font-bold">✕</span>
+              <h3 class="text-xl font-bold uppercase tracking-wide">Não use para</h3>
+            </div>
+            <ul class="space-y-3 text-slate-200 text-sm sm:text-base">
+              <li class="flex items-center gap-2.5"><span class="text-red-400">•</span> Conversas longas</li>
+              <li class="flex items-center gap-2.5"><span class="text-red-400">•</span> Assuntos confidenciais</li>
+              <li class="flex items-center gap-2.5"><span class="text-red-400">•</span> Discussões, broncas ou fofoca</li>
+              <li class="flex items-center gap-2.5"><span class="text-red-400">•</span> Informações que exigem registro formal</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 15: CELULAR, RAMAL E WHATSAPP ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="3. Normas de Uso & Comunicação" data-title="Celular, Ramal e WhatsApp">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Ambiente Corporativo</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Celular, Ramal e WhatsApp Corporativo</h2>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-start gap-3.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 font-bold text-sm">1</span>
+            <p class="text-slate-200 text-base"><strong class="text-white">Uso exclusivo corporativo:</strong> comunicação interna e atendimento externo a clientes.</p>
+          </div>
+          <div class="flex items-start gap-3.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 font-bold text-sm">2</span>
+            <p class="text-slate-200 text-base"><strong class="text-white">Acompanhamento constante:</strong> manter atenção ativa às mensagens durante todo o expediente.</p>
+          </div>
+          <div class="flex items-start gap-3.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 font-bold text-sm">3</span>
+            <p class="text-slate-200 text-base"><strong class="text-white">Agilidade e clareza:</strong> responder clientes e colegas com cordialidade e rapidez.</p>
+          </div>
+          <div class="mt-4 p-4 rounded-xl bg-red-500/10 border border-red-500/35 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 font-bold">✕</span>
+            <p class="text-red-200 font-semibold text-sm sm:text-base">Proibido uso pessoal durante o horário de trabalho.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 16: ARMAZENAMENTO DE ARQUIVOS ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="4. Dados, Internet, Acessos & Backups" data-title="Armazenamento de Arquivos">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Gestão de Dados</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Armazenamento de Arquivos</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500">
+            <span class="text-xs font-bold uppercase text-emerald-400">Obrigatório</span>
+            <h3 class="text-lg font-bold text-white mt-2">Servidores da Empresa</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">Salvar <strong>exclusivamente nos servidores corporativos</strong>, garantindo proteção e backup automático.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-red-500">
+            <span class="text-xs font-bold uppercase text-red-400">Proibido</span>
+            <h3 class="text-lg font-bold text-white mt-2">Mídias Externas</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">Proibido uso de <strong>pen drives, HDs portáteis ou cartões</strong> — principal vetor de vazamentos e vírus.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border-t-4 border-t-amber-400">
+            <span class="text-xs font-bold uppercase text-amber-400">Exceção</span>
+            <h3 class="text-lg font-bold text-white mt-2">Autorização Formal</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">Qualquer exceção só é permitida mediante <strong>autorização formal da Diretoria</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 17: RETIRADA DE DOCUMENTOS ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="4. Dados, Internet, Acessos & Backups" data-title="Retirada de Documentos">
+      <div class="space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 text-xs font-bold uppercase tracking-wider">
+          Regra Crítica
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white">Retirada de Documentos</h2>
+
+        <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-[#121a2b] to-[#1d1018] border border-red-500/35 space-y-5">
+          <p class="text-lg sm:text-xl text-white font-medium leading-relaxed">
+            Toda retirada de documentos <span class="text-red-400 font-bold">físicos ou digitais</span> da empresa exige autorização prévia da Diretoria.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div class="p-4 rounded-xl bg-[#090d16]/70 border border-white/10">
+              <h3 class="font-bold text-red-400 text-sm uppercase">Autorização Prévia</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Nenhum documento pode sair da empresa sem aval formal.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#090d16]/70 border border-white/10">
+              <h3 class="font-bold text-[#06b6d4] text-sm uppercase">Confidencialidade</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Garante a integridade e proteção das informações estratégicas.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#090d16]/70 border border-white/10">
+              <h3 class="font-bold text-amber-400 text-sm uppercase">Responsabilização</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">O descumprimento gera medidas disciplinares e responsabilização jurídica.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 18: USO DA INTERNET CORPORATIVA ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="4. Dados, Internet, Acessos & Backups" data-title="Uso da Internet Corporativa">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Conectividade Segura</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Uso da Internet Corporativa</h2>
+          <p class="text-slate-300 mt-2">Recurso exclusivo de trabalho destinado ao desempenho profissional.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-6 space-y-3 border-l-4 border-l-red-500">
+            <h3 class="font-bold text-red-400 text-lg">Proibido no Expediente</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">Redes sociais pessoais, sites de entretenimento e conteúdos fora do escopo profissional.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-3 border-l-4 border-l-emerald-500">
+            <h3 class="font-bold text-emerald-400 text-lg">Uso Permitido</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">Acesso restrito a sites, portais e ferramentas diretamente relacionados à função exercida.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-white text-base">Sujeito a Sanções Internas</h3>
+              <p class="text-sm text-slate-400 mt-1">O uso indevido da rede corporativa viola as políticas de segurança e está sujeito a penalidades.</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 shrink-0">Monitorado pelo CPD</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 19: POLÍTICA DE ACESSO AOS SISTEMAS ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="4. Dados, Internet, Acessos & Backups" data-title="Política de Acesso aos Sistemas">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Checklist de Segurança</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Política de Acesso aos Sistemas</h2>
+        </div>
+
+        <div class="space-y-3">
+          <div class="glass-card rounded-xl p-4 sm:p-5 flex items-center gap-4">
+            <span class="w-8 h-8 rounded-lg bg-[#06b6d4]/20 text-[#06b6d4] flex items-center justify-center font-bold shrink-0">✓</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Login Individual e Intransferível</h3>
+              <p class="text-sm text-slate-400">Usuário e senha próprios para cada colaborador.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-5 flex items-center gap-4 border-l-4 border-l-red-500">
+            <span class="w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold shrink-0">✕</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Proibido Compartilhar Credenciais</h3>
+              <p class="text-sm text-slate-400">Nunca empreste sua senha a colegas ou terceiros, em nenhuma hipótese.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-5 flex items-center gap-4">
+            <span class="w-8 h-8 rounded-lg bg-[#06b6d4]/20 text-[#06b6d4] flex items-center justify-center font-bold shrink-0">✓</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Princípio do Menor Privilégio</h3>
+              <p class="text-sm text-slate-400">Permissões concedidas estritamente conforme a função.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-5 flex items-center gap-4">
+            <span class="w-8 h-8 rounded-lg bg-[#06b6d4]/20 text-[#06b6d4] flex items-center justify-center font-bold shrink-0">✓</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Troca Periódica de Senhas</h3>
+              <p class="text-sm text-slate-400">Renovação regular das credenciais seguindo padrões de segurança.</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 sm:p-5 flex items-center gap-4">
+            <span class="w-8 h-8 rounded-lg bg-[#06b6d4]/20 text-[#06b6d4] flex items-center justify-center font-bold shrink-0">✓</span>
+            <div>
+              <h3 class="font-bold text-white text-base">Revogação Imediata no Desligamento</h3>
+              <p class="text-sm text-slate-400">Bloqueio imediato de todos os acessos ao término do vínculo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 20: BACKUPS E MANUTENÇÕES ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="4. Dados, Internet, Acessos & Backups" data-title="Backups e Manutenções">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Continuidade</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Backups e Manutenções</h2>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 sm:p-8 border-l-4 border-l-[#1d4ed8]">
+          <p class="text-base sm:text-lg text-slate-200 leading-relaxed">
+            A informação é um ativo estratégico do <strong class="text-white">Grupo Evoluções</strong>. Backups estruturados garantem <span class="text-[#06b6d4] font-semibold">integridade, disponibilidade e continuidade</span> das operações mesmo diante de imprevistos.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Proteção Efetiva Contra:</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-card rounded-xl p-5 text-center">
+              <p class="text-2xl mb-1.5">🖥️</p>
+              <p class="text-sm font-bold text-white">Falhas de Hardware</p>
+            </div>
+            <div class="glass-card rounded-xl p-5 text-center">
+              <p class="text-2xl mb-1.5">🛡️</p>
+              <p class="text-sm font-bold text-white">Ataques Cibernéticos</p>
+            </div>
+            <div class="glass-card rounded-xl p-5 text-center">
+              <p class="text-2xl mb-1.5">⚠️</p>
+              <p class="text-sm font-bold text-white">Erros Humanos</p>
+            </div>
+            <div class="glass-card rounded-xl p-5 text-center">
+              <p class="text-2xl mb-1.5">🌩️</p>
+              <p class="text-sm font-bold text-white">Desastres Naturais</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 21: GOOGLE MEET ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="5. Ferramentas do Dia a Dia" data-title="Google Meet">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Ferramentas de Produtividade</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-1">Google Meet</h2>
+          <p class="text-slate-300 mt-2 text-lg">Ferramenta oficial para videoconferências, reuniões online e colaboração em tempo real.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+          <div class="glass-card rounded-2xl p-6 space-y-2">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">🎥</div>
+            <h3 class="text-lg font-bold text-white">Videoconferências</h3>
+            <p class="text-sm text-slate-400">Reuniões em alta definição com áudio nítido para equipes internas e clientes.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-2">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">🖥️</div>
+            <h3 class="text-lg font-bold text-white">Compartilhamento de Tela</h3>
+            <p class="text-sm text-slate-400">Apresente documentos e sistemas em tempo real — sempre feche abas confidenciais antes.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-2">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">🤝</div>
+            <h3 class="text-lg font-bold text-white">Boas Práticas</h3>
+            <p class="text-sm text-slate-400">Mantenha o microfone no mudo quando não estiver falando e acesse apenas links oficiais.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 22: OBS STUDIO ==================== -->
+    <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="5. Ferramentas do Dia a Dia" data-title="Gravar Reuniões com OBS Studio">
+      <div class="space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#06b6d4]">Passo a Passo</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Como Gravar Reuniões com OBS Studio</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-xl p-5">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-[#1d4ed8]/30 text-blue-300 text-xs font-bold mb-2">PASSO 1</span>
+            <h3 class="font-bold text-white">Baixe e instale</h3>
+            <p class="text-sm text-slate-400 mt-1">Acesse <span class="text-[#06b6d4]">obsproject.com</span> e baixe a versão compatível com o seu sistema.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-[#1d4ed8]/30 text-blue-300 text-xs font-bold mb-2">PASSO 2</span>
+            <h3 class="font-bold text-white">Configure as fontes</h3>
+            <p class="text-sm text-slate-400 mt-1">Adicione as fontes de vídeo e áudio desejadas (tela da reunião e microfone).</p>
+          </div>
+          <div class="glass-card rounded-xl p-5">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-[#1d4ed8]/30 text-blue-300 text-xs font-bold mb-2">PASSO 3</span>
+            <h3 class="font-bold text-white">Crie cenas</h3>
+            <p class="text-sm text-slate-400 mt-1">Organize cenas com diferentes layouts para alternar durante a reunião.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-[#1d4ed8]/30 text-blue-300 text-xs font-bold mb-2">PASSO 4</span>
+            <h3 class="font-bold text-white">Ajuste a gravação</h3>
+            <p class="text-sm text-slate-400 mt-1">Defina qualidade, formato e a pasta de destino nos <strong>servidores da empresa</strong>.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-emerald-500">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs font-bold mb-2">PASSO 5</span>
+            <h3 class="font-bold text-white">Inicie a gravação</h3>
+            <p class="text-sm text-slate-400 mt-1">Clique em <strong class="text-white">"Iniciar gravação"</strong> para capturar a reunião.</p>
+          </div>
+          <div class="glass-card rounded-xl p-5 border-t-2 border-t-red-500">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-red-500/20 text-red-400 text-xs font-bold mb-2">PASSO 6</span>
+            <h3 class="font-bold text-white">Encerre a gravação</h3>
+            <p class="text-sm text-slate-400 mt-1">Clique em <strong class="text-white">"Parar gravação"</strong> ao finalizar para salvar o arquivo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 23 (NOVO): QUIZ INTERATIVO DE FIXAÇÃO ==================== -->
+    <section class="slide w-full max-w-4xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="6. Validação & Suporte" data-title="Quiz: Validação da Integração" data-badge="Quiz Final">
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#06b6d4]/15 border border-[#06b6d4]/40 text-[#06b6d4] text-xs font-bold uppercase tracking-wider">
+              Validação da Integração CPD
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Quiz Interativo de Fixação</h2>
+          </div>
+          <span id="quizProgressText" class="text-xs font-mono text-slate-300 bg-white/5 px-3 py-1 rounded-lg border border-white/10">Pergunta 1 de 7</span>
+        </div>
+
+        <!-- Barra de progresso do Quiz -->
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-[#1d4ed8] to-[#06b6d4] transition-all duration-300" style="width: 14.28%;"></div>
+        </div>
+
+        <!-- Container do Quiz -->
+        <div id="quizCard" class="glass-card rounded-2xl p-6 sm:p-8 space-y-5">
+          <h3 id="quizQuestion" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
+          <div id="quizOptions" class="space-y-3"></div>
+
+          <!-- Feedback Imediato -->
+          <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm leading-relaxed"></div>
+
+          <!-- Botão Próxima Pergunta -->
+          <div class="flex justify-end pt-2">
+            <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-blue-600 text-white font-semibold text-sm transition shadow-lg">
+              Próxima Pergunta →
+            </button>
+          </div>
+        </div>
+
+        <!-- Tela de Resultado Final do Quiz -->
+        <div id="quizResult" class="hidden glass-card rounded-2xl p-8 text-center space-y-5">
+          <div id="quizBadgeIcon" class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold"></div>
+          <div>
+            <h3 id="quizResultTitle" class="text-2xl sm:text-3xl font-extrabold text-white"></h3>
+            <p id="quizResultScore" class="text-lg text-[#06b6d4] font-bold mt-1"></p>
+            <p id="quizResultDesc" class="text-sm text-slate-300 mt-2 max-w-md mx-auto"></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition">
+              Refazer Quiz
+            </button>
+            <button onclick="nextSlide()" class="px-5 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-blue-600 text-white font-semibold text-sm transition shadow-lg">
+              Ir para Suporte Técnico →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 24: SUPORTE TÉCNICO CPD ==================== -->
+    <section class="slide w-full max-w-5xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="6. Validação & Suporte" data-title="Suporte Técnico CPD">
+      <div class="space-y-6 text-center">
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-black border border-white/15 flex items-center justify-center p-2 shadow-xl">
+            <svg class="w-full h-full" aria-label="Logo Oficial Grupo Evoluções">
+              <use href="#logo-grupo-evolucoes"/>
+            </svg>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#06b6d4]/15 border border-[#06b6d4]/40 text-[#06b6d4] text-xs font-bold uppercase tracking-widest">
+            Encerramento & Contato
+          </span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white">Suporte Técnico CPD</h2>
+        <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
+          Em caso de problemas com equipamentos de TI (computadores, impressoras, sistemas ou suspeita de vírus), acione imediatamente o <strong class="text-white">CPD — Departamento de TI responsável</strong>.
+        </p>
+
+        <div class="glass-card rounded-2xl p-6 sm:p-8 max-w-2xl mx-auto relative overflow-hidden shadow-2xl">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#1d4ed8] via-[#06b6d4] to-[#dc2626]"></div>
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-slate-400">Encarregado de CPD</p>
+              <h3 class="text-2xl font-extrabold text-white mt-0.5">Wilker José</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <p class="text-xs text-slate-400 uppercase">Ramal Interno</p>
+                <p class="text-3xl font-black text-[#06b6d4] mt-1">220</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <p class="text-xs text-slate-400 uppercase">WhatsApp / Telefone</p>
+                <p class="text-xl font-extrabold text-white mt-1.5">(62) 9 9835-1405</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
+              <a href="https://wa.me/5562998351405" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg">
+                <span>Abrir no WhatsApp</span>
+              </a>
+              <button onclick="copyPhone()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <span>Copiar Número</span>
+              </button>
+              <button onclick="goToSlide(0)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1d4ed8]/25 hover:bg-[#1d4ed8]/40 border border-[#1d4ed8]/50 text-blue-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <span>Voltar ao Início</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé com Navegação -->
+  <footer class="w-full px-4 sm:px-8 py-3 border-t border-white/10 bg-[#090d16]/90 backdrop-blur-md flex items-center justify-between z-40 shrink-0">
+    <button id="btnPrev" onclick="prevSlide()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      <span>Anterior</span>
+    </button>
+
+    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500">
+      <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono">←</kbd>
+      <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono">→</kbd>
+      <span>navegar</span>
+      <span>•</span>
+      <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono">M</kbd>
+      <span>índice</span>
+      <span>•</span>
+      <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono">F</kbd>
+      <span>tela cheia</span>
+    </div>
+
+    <button id="btnNext" onclick="nextSlide()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1d4ed8] hover:bg-blue-600 text-sm font-semibold text-white disabled:opacity-30 disabled:cursor-not-allowed transition shadow-md">
+      <span>Próximo</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </footer>
+
+  <!-- Drawer / Modal do Índice Agrupado por Seções -->
+  <div id="indexModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-end" onclick="if(event.target === this) toggleMenu()">
+    <aside class="w-full max-w-md h-full bg-[#0d1424] border-l border-white/10 p-6 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-bold text-white">Índice da Apresentação</h3>
+          <p class="text-xs text-slate-400">24 slides organizados em 6 seções</p>
+        </div>
+        <button onclick="toggleMenu()" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition" aria-label="Fechar índice">✕</button>
+      </div>
+      <div id="indexList" class="flex-1 overflow-y-auto slide-scroll py-4 space-y-5"></div>
+    </aside>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    Número copiado!
+  </div>
+
+  <script>
+    // =========================================================================
+    // NAVEGAÇÃO DE SLIDES, BARRA DE PROGRESSO E ÍNDICE POR SEÇÕES
+    // =========================================================================
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const sectionBadge = document.getElementById('sectionBadge');
+    const slideCounterTop = document.getElementById('slideCounterTop');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const indexModal = document.getElementById('indexModal');
+    const indexList = document.getElementById('indexList');
+
+    // Constrói o menu lateral agrupado por seções
+    function buildIndex() {
+      const grouped = new Map();
+      slides.forEach((slide, idx) => {
+        const sec = slide.dataset.section || 'Geral';
+        if (!grouped.has(sec)) grouped.set(sec, []);
+        grouped.get(sec).push({
+          idx,
+          title: slide.dataset.title || `Slide ${idx + 1}`,
+          badge: slide.dataset.badge || ''
+        });
+      });
+
+      indexList.innerHTML = '';
+      grouped.forEach((items, secName) => {
+        const sectionWrap = document.createElement('div');
+        sectionWrap.className = 'space-y-1.5';
+
+        const heading = document.createElement('p');
+        heading.className = 'text-[11px] font-bold uppercase tracking-wider text-[#06b6d4] px-2 pt-1';
+        heading.textContent = secName;
+        sectionWrap.appendChild(heading);
+
+        items.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.slideIdx = item.idx;
+          btn.className = 'index-item w-full text-left px-3 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition flex items-center justify-between gap-2';
+          btn.innerHTML = `
+            <span class="flex items-center gap-2.5 truncate">
+              <span class="text-xs font-mono text-slate-500">${String(item.idx + 1).padStart(2, '0')}</span>
+              <span class="truncate">${item.title}</span>
+            </span>
+            ${item.badge ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#1d4ed8]/30 text-blue-300 shrink-0">${item.badge}</span>` : ''}
+          `;
+          btn.onclick = () => {
+            goToSlide(item.idx);
+            toggleMenu();
+          };
+          sectionWrap.appendChild(btn);
+        });
+
+        indexList.appendChild(sectionWrap);
+      });
+    }
+
+    // Atualiza o slide ativo, barra de progresso, contador e botões
+    function updateSlideView() {
+      slides.forEach((slide, idx) => {
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+          slide.scrollTop = 0;
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      const pct = ((currentSlide + 1) / totalSlides) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      const activeSlide = slides[currentSlide];
+      sectionBadge.textContent = activeSlide.dataset.section || '';
+      slideCounterTop.textContent = `Slide ${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === totalSlides - 1;
+
+      // Destaca o slide atual no índice
+      document.querySelectorAll('.index-item').forEach((btn) => {
+        const idx = Number(btn.dataset.slideIdx);
+        if (idx === currentSlide) {
+          btn.classList.add('bg-[#1d4ed8]/30', 'border', 'border-[#1d4ed8]/60', 'text-white', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-[#1d4ed8]/30', 'border', 'border-[#1d4ed8]/60', 'text-white', 'font-semibold');
+        }
+      });
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlideView();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlideView();
+      }
+    }
+
+    function goToSlide(idx) {
+      if (idx >= 0 && idx < totalSlides) {
+        currentSlide = idx;
+        updateSlideView();
+      }
+    }
+
+    function toggleMenu() {
+      indexModal.classList.toggle('hidden');
+      indexModal.classList.toggle('flex');
+    }
+
+    // =========================================================================
+    // SLIDE 7: INTERATIVIDADE DO DIAGRAMA SVG DA TRÍADE CIA
+    // =========================================================================
+    const ciaData = {
+      C: {
+        badge: 'Pilar 1 • Acesso Restrito',
+        badgeClass: 'px-3 py-1 rounded-lg bg-[#1d4ed8]/25 text-blue-300 text-xs font-bold uppercase',
+        title: 'Confidencialidade',
+        desc: 'Garante que a informação seja acessada apenas por pessoas devidamente autorizadas, utilizando controle de acesso, autenticação (MFA) e criptografia.',
+        example: 'Bloquear a tela do computador (Win + L) ao sair da mesa e nunca compartilhar sua senha de acesso com colegas.'
+      },
+      I: {
+        badge: 'Pilar 2 • Dados Confiáveis',
+        badgeClass: 'px-3 py-1 rounded-lg bg-[#06b6d4]/20 text-[#06b6d4] text-xs font-bold uppercase',
+        title: 'Integridade',
+        desc: 'Assegura que os dados permaneçam exatos, completos e livres de alterações indevidas ou não autorizadas, com apoio de backups, hashes e logs de auditoria.',
+        example: 'Salvar relatórios oficiais nos servidores corporativos com controle de versão e rastreabilidade de quem editou.'
+      },
+      A: {
+        badge: 'Pilar 3 • Sempre Online',
+        badgeClass: 'px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold uppercase',
+        title: 'Disponibilidade',
+        desc: 'Garante que sistemas, redes e informações estejam sempre acessíveis no momento em que os usuários autorizados precisarem trabalhar.',
+        example: 'Servidores redundantes, backups em nuvem e manutenção preventiva pelo CPD para evitar paradas no expediente.'
+      }
+    };
+
+    function selectCIA(pillar) {
+      const data = ciaData[pillar];
+      if (!data) return;
+
+      ['C', 'I', 'A'].forEach((key) => {
+        const node = document.getElementById(`ciaNode${key}`);
+        if (node) node.classList.toggle('active', key === pillar);
+      });
+
+      const badgeEl = document.getElementById('ciaBadge');
+      badgeEl.textContent = data.badge;
+      badgeEl.className = data.badgeClass;
+      document.getElementById('ciaDetailTitle').textContent = data.title;
+      document.getElementById('ciaDetailDesc').textContent = data.desc;
+      document.getElementById('ciaDetailExample').textContent = data.example;
+    }
+
+    // =========================================================================
+    // SLIDE 23: QUIZ INTERATIVO DE FIXAÇÃO (7 PERGUNTAS)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        question: '1. Um colega esqueceu a senha dele e pede a sua emprestada rapidinho para puxar um relatório. O que você deve fazer?',
+        options: [
+          'Emprestar apenas desta vez para não atrasar o trabalho.',
+          'Recusar — o login é individual e intransferível; orientar o colega a acionar o CPD.',
+          'Digitar a sua senha no computador dele e sair da mesa.'
+        ],
+        correct: 1,
+        explanation: 'Correto! Pela Política de Acesso aos Sistemas, o login é estritamente individual e intransferível. Compartilhar credenciais viola a segurança e a rastreabilidade.'
+      },
+      {
+        question: '2. Você precisa transferir uma planilha grande ou levar um arquivo para ajustar. Pode usar seu pen drive pessoal?',
+        options: [
+          'Não — arquivos devem ficar nos servidores; mídias externas são proibidas sem autorização formal da Diretoria.',
+          'Sim, desde que o pen drive seja novo e esteja formatado.',
+          'Sim, se for apagar o arquivo logo depois de usar.'
+        ],
+        correct: 0,
+        explanation: 'Exato! Todos os arquivos devem ser salvos exclusivamente nos servidores da empresa. Pen drives e HDs portáteis são proibidos, salvo autorização formal da Diretoria.'
+      },
+      {
+        question: '3. Qual pilar da Tríade CIA garante que um documento não foi alterado indevidamente sem autorização?',
+        options: [
+          'Disponibilidade',
+          'Confidencialidade',
+          'Integridade'
+        ],
+        correct: 2,
+        explanation: 'Perfeito! A Integridade assegura que a informação permaneça exata, consistente e sem alterações não autorizadas (com apoio de backups, hashes e logs).'
+      },
+      {
+        question: '4. Você precisa dar um feedback delicado ou passar uma senha/dado confidencial para outro setor. Deve usar o Rádio Comunicador?',
+        options: [
+          'Sim, porque o rádio é o meio mais rápido.',
+          'Não — o rádio é apenas para avisos curtos, operacionais e imediatos, nunca assuntos confidenciais ou broncas.',
+          'Sim, desde que fale rápido para ninguém prestar atenção.'
+        ],
+        correct: 1,
+        explanation: 'Muito bem! O rádio comunicador é um canal aberto para comunicação operacional imediata e avisos curtos — jamais para dados confidenciais, broncas ou conversas longas.'
+      },
+      {
+        question: '5. O computador travou ou apresentou um comportamento suspeito de vírus/phishing. Qual a ação correta?',
+        options: [
+          'Reiniciar várias vezes e tentar instalar um antivírus gratuito da internet.',
+          'Ignorar o alerta e continuar trabalhando normalmente.',
+          'Acionar imediatamente o CPD pelo Ramal 220 ou WhatsApp (62) 9 9835-1405.'
+        ],
+        correct: 2,
+        explanation: 'Excelente! Diante de qualquer problema técnico ou suspeita de vírus/phishing, acione imediatamente o CPD (Ramal 220 ou WhatsApp (62) 9 9835-1405).'
+      },
+      {
+        question: '6. Durante uma pausa no expediente, você decide acessar suas redes sociais pessoais ou baixar um aplicativo particular no computador da empresa. Isso é permitido?',
+        options: [
+          'Sim, desde que seja rápido e não atrapalhe as entregas do dia.',
+          'Não — computadores e internet corporativa são de uso exclusivo profissional, sujeito a advertência, suspensão e outras sanções.',
+          'Sim, se você usar a aba anônima do navegador.'
+        ],
+        correct: 1,
+        explanation: 'Correto! Computadores e internet corporativa são recursos exclusivos para atividades profissionais. O uso pessoal durante o expediente é proibido e sujeito às sanções previstas nas normas internas.'
+      },
+      {
+        question: '7. Você precisa levar um documento impresso ou enviar um arquivo digital da empresa para o seu e-mail pessoal para terminar de revisar em casa. Qual o procedimento correto?',
+        options: [
+          'Enviar para o e-mail pessoal e apagar a mensagem depois de revisar.',
+          'Levar o documento impresso na mochila e devolver no dia seguinte.',
+          'Não retirar nem enviar — toda retirada de documentos físicos ou digitais exige autorização prévia da Diretoria.'
+        ],
+        correct: 2,
+        explanation: 'Exato! Toda retirada de documentos físicos ou digitais da empresa é proibida sem autorização prévia da Diretoria. O descumprimento viola a confidencialidade (LGPD) e pode gerar medidas disciplinares e responsabilização jurídica.'
+      }
+    ];
+
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[quizIdx];
+      quizAnswered = false;
+
+      document.getElementById('quizProgressText').textContent = `Pergunta ${quizIdx + 1} de ${quizQuestions.length}`;
+      document.getElementById('quizProgressBar').style.width = `${((quizIdx + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById('quizQuestion').textContent = q.question;
+
+      const optionsDiv = document.getElementById('quizOptions');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-option-btn w-full text-left p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm sm:text-base text-slate-200 transition flex items-start gap-3';
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-md bg-white/10 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + i)}</span>
+          <span>${opt}</span>
+        `;
+        btn.onclick = () => handleQuizAnswer(i, btn);
+        optionsDiv.appendChild(btn);
+      });
+
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.add('hidden');
+      feedback.className = 'hidden rounded-xl p-4 text-sm leading-relaxed';
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = quizIdx === quizQuestions.length - 1 ? 'Ver Resultado Final →' : 'Próxima Pergunta →';
+    }
+
+    function handleQuizAnswer(selectedIdx, clickedBtn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[quizIdx];
+      const allBtns = document.querySelectorAll('.quiz-option-btn');
+      const isCorrect = selectedIdx === q.correct;
+
+      if (isCorrect) quizScore++;
+
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-white/10');
+        if (idx === q.correct) {
+          btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-white', 'font-semibold');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('bg-red-500/20', 'border-red-500', 'text-red-200');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.remove('hidden');
+      if (isCorrect) {
+        feedback.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/40', 'text-emerald-200');
+        feedback.innerHTML = `<strong class="text-emerald-400">✓ Resposta Correta!</strong> ${q.explanation}`;
+      } else {
+        feedback.classList.add('bg-red-500/15', 'border', 'border-red-500/40', 'text-red-200');
+        feedback.innerHTML = `<strong class="text-red-400">✕ Atenção à regra:</strong> ${q.explanation}`;
+      }
+
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < quizQuestions.length - 1) {
+        quizIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function showQuizResult() {
+      document.getElementById('quizCard').classList.add('hidden');
+      const resultBox = document.getElementById('quizResult');
+      resultBox.classList.remove('hidden');
+
+      const passed = quizScore >= 5;
+      const badgeIcon = document.getElementById('quizBadgeIcon');
+      const title = document.getElementById('quizResultTitle');
+      const scoreText = document.getElementById('quizResultScore');
+      const desc = document.getElementById('quizResultDesc');
+
+      scoreText.textContent = `Você acertou ${quizScore} de ${quizQuestions.length} perguntas`;
+
+      if (passed) {
+        badgeIcon.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold bg-emerald-500/20 border border-emerald-500/50 text-emerald-400';
+        badgeIcon.textContent = '✓';
+        title.textContent = 'Aprovado na Integração CPD!';
+        desc.textContent = 'Excelente! Você demonstrou domínio das normas de Segurança da Informação e boas práticas do Grupo Evoluções.';
+      } else {
+        badgeIcon.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold bg-amber-500/20 border border-amber-500/50 text-amber-400';
+        badgeIcon.textContent = '!';
+        title.textContent = 'Revise as Políticas e Tente Novamente';
+        desc.textContent = 'Recomendamos revisar os slides de políticas de acesso, armazenamento, uso de internet e retirada de documentos para alcançar pelo menos 5/7.';
+      }
+    }
+
+    function resetQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      document.getElementById('quizResult').classList.add('hidden');
+      document.getElementById('quizCard').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    // =========================================================================
+    // TELA CHEIA, COPIAR TELEFONE E TOAST
+    // =========================================================================
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenEnabled) {
+          showToast('Tela cheia indisponível nesta pré-visualização. Funcionará normalmente no GitHub Pages.');
+          return;
+        }
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (e) {
+        showToast('Tela cheia bloqueada neste ambiente. Use F11 ou abra no GitHub Pages.');
+      }
+    }
+
+    function copyPhone() {
+      const phone = '(62) 9 9835-1405';
+      const tempInput = document.createElement('input');
+      tempInput.value = phone;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Número (62) 9 9835-1405 copiado!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2500);
+    }
+
+    // =========================================================================
+    // ATALHOS DE TECLADO (COM PROTEÇÃO PARA O QUIZ) E SWIPE TOUCH
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      const isQuizButton = document.activeElement && document.activeElement.closest('#quizCard, #quizResult');
+
+      if (e.key === 'ArrowRight') {
+        if (indexModal.classList.contains('hidden')) {
+          e.preventDefault();
+          nextSlide();
+        }
+      } else if (e.key === ' ') {
+        if (indexModal.classList.contains('hidden') && !isQuizButton && activeTag !== 'BUTTON' && activeTag !== 'A') {
+          e.preventDefault();
+          nextSlide();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (indexModal.classList.contains('hidden')) {
+          e.preventDefault();
+          prevSlide();
+        }
+      } else if (e.key.toLowerCase() === 'm') {
+        toggleMenu();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.key === 'Escape' && !indexModal.classList.contains('hidden')) {
+        toggleMenu();
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 55 && indexModal.classList.contains('hidden')) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Inicialização
+    buildIndex();
+    renderQuizQuestion();
+    updateSlideView();
+  </script>
+</body>
+</html>
