@@ -60,17 +60,45 @@
       backdrop-filter: blur(12px);
     }
 
-    /* Transição suave entre slides */
+    /* Movimentação direcional suave entre slides */
     .slide {
       display: none;
       opacity: 0;
-      transform: translateY(12px);
+      will-change: transform, opacity;
     }
     .slide.active {
       display: flex;
-      opacity: 1;
-      transform: translateY(0);
-      animation: slideFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide.active.enter-next {
+      animation: slideInFromRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide.active.enter-prev {
+      animation: slideInFromLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide.active.enter-fade {
+      animation: slideFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slideInFromRight {
+      from {
+        opacity: 0;
+        transform: translateX(36px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes slideInFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-36px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
     }
 
     @keyframes slideFadeIn {
@@ -88,6 +116,7 @@
     .slide-scroll {
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+      overscroll-behavior: contain;
     }
     .slide-scroll::-webkit-scrollbar {
       width: 6px;
@@ -175,7 +204,7 @@
     </div>
 
     <!-- ==================== SLIDE 1: CAPA & INSTRUTOR ==================== -->
-    <section class="slide active w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Capa & Instrutor">
+    <section class="slide active enter-fade w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Capa & Instrutor">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1d4ed8]/20 border border-[#1d4ed8]/40 text-[#06b6d4] text-xs font-semibold uppercase tracking-wider">
@@ -363,7 +392,7 @@
       </div>
     </section>
 
-    <!-- ==================== SLIDE 5 (NOVO): CENÁRIO REAL NO BRASIL (DADOS 2025-2026) ==================== -->
+    <!-- ==================== SLIDE 5: CENÁRIO REAL NO BRASIL (DADOS 2025-2026) ==================== -->
     <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Cenário Real no Brasil (2025–2026)" data-badge="Dados Reais">
       <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -419,7 +448,7 @@
       </div>
     </section>
 
-    <!-- ==================== SLIDE 6 (NOVO): PRINTS DE NOTÍCIAS REAIS ==================== -->
+    <!-- ==================== SLIDE 6: PRINTS DE NOTÍCIAS REAIS ==================== -->
     <section class="slide w-full max-w-6xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="1. Boas-Vindas & Cenário Atual" data-title="Na Prática: Notícias Reais" data-badge="Prints">
       <div class="space-y-5">
         <div>
@@ -430,7 +459,6 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <!-- Print 1: ANPD -->
           <article class="rounded-2xl overflow-hidden bg-[#0f172a] border border-white/15 flex flex-col shadow-xl">
-            <!-- Mini barra de navegador -->
             <div class="bg-[#1e293b] px-3 py-2 flex items-center gap-2 border-b border-white/10">
               <div class="flex gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
@@ -441,7 +469,6 @@
                 <span class="text-emerald-400">🔒</span> gov.br/anpd/pt-br/noticias
               </div>
             </div>
-            <!-- Corpo da notícia -->
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div class="space-y-2">
                 <div class="flex items-center justify-between text-[11px]">
@@ -1157,7 +1184,7 @@
       </div>
     </section>
 
-    <!-- ==================== SLIDE 23 (NOVO): QUIZ INTERATIVO DE FIXAÇÃO ==================== -->
+    <!-- ==================== SLIDE 23: QUIZ INTERATIVO DE FIXAÇÃO ==================== -->
     <section class="slide w-full max-w-4xl h-full flex-col justify-center overflow-y-auto slide-scroll py-4" data-section="6. Validação & Suporte" data-title="Quiz: Validação da Integração" data-badge="Quiz Final">
       <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1312,11 +1339,12 @@
 
   <script>
     // =========================================================================
-    // NAVEGAÇÃO DE SLIDES, BARRA DE PROGRESSO E ÍNDICE POR SEÇÕES
+    // NAVEGAÇÃO DE SLIDES, MOVIMENTAÇÃO DIRECIONAL E ÍNDICE POR SEÇÕES
     // =========================================================================
     const slides = Array.from(document.querySelectorAll('.slide'));
     const totalSlides = slides.length;
     let currentSlide = 0;
+    let isTransitioning = false;
 
     const progressBar = document.getElementById('progressBar');
     const sectionBadge = document.getElementById('sectionBadge');
@@ -1372,14 +1400,14 @@
       });
     }
 
-    // Atualiza o slide ativo, barra de progresso, contador e botões
-    function updateSlideView() {
+    // Atualiza o slide ativo com animação direcional e bloqueio de disparos múltiplos
+    function updateSlideView(direction = 'fade', updateHash = true) {
       slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'enter-next', 'enter-prev', 'enter-fade');
         if (idx === currentSlide) {
-          slide.classList.add('active');
+          void slide.offsetWidth; // Reinicia o ciclo de animação CSS
+          slide.classList.add('active', `enter-${direction}`);
           slide.scrollTop = 0;
-        } else {
-          slide.classList.remove('active');
         }
       });
 
@@ -1393,6 +1421,10 @@
       btnPrev.disabled = currentSlide === 0;
       btnNext.disabled = currentSlide === totalSlides - 1;
 
+      if (updateHash && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', `#slide-${currentSlide + 1}`);
+      }
+
       // Destaca o slide atual no índice
       document.querySelectorAll('.index-item').forEach((btn) => {
         const idx = Number(btn.dataset.slideIdx);
@@ -1404,31 +1436,55 @@
       });
     }
 
+    function lockTransition() {
+      isTransitioning = true;
+      setTimeout(() => {
+        isTransitioning = false;
+      }, 280);
+    }
+
     function nextSlide() {
-      if (currentSlide < totalSlides - 1) {
-        currentSlide++;
-        updateSlideView();
-      }
+      if (isTransitioning || currentSlide >= totalSlides - 1) return;
+      lockTransition();
+      currentSlide++;
+      updateSlideView('next');
     }
 
     function prevSlide() {
-      if (currentSlide > 0) {
-        currentSlide--;
-        updateSlideView();
-      }
+      if (isTransitioning || currentSlide <= 0) return;
+      lockTransition();
+      currentSlide--;
+      updateSlideView('prev');
     }
 
-    function goToSlide(idx) {
-      if (idx >= 0 && idx < totalSlides) {
-        currentSlide = idx;
-        updateSlideView();
-      }
+    function goToSlide(idx, updateHash = true) {
+      if (idx < 0 || idx >= totalSlides || idx === currentSlide) return;
+      const dir = idx > currentSlide ? 'next' : 'prev';
+      currentSlide = idx;
+      updateSlideView(dir, updateHash);
     }
 
     function toggleMenu() {
       indexModal.classList.toggle('hidden');
       indexModal.classList.toggle('flex');
     }
+
+    // Lê slide inicial da URL (#slide-X) caso exista
+    function getInitialSlideFromHash() {
+      const match = window.location.hash.match(/^#slide-(\d+)$/);
+      if (match) {
+        const parsed = parseInt(match[1], 10) - 1;
+        if (parsed >= 0 && parsed < totalSlides) return parsed;
+      }
+      return 0;
+    }
+
+    window.addEventListener('hashchange', () => {
+      const target = getInitialSlideFromHash();
+      if (target !== currentSlide) {
+        goToSlide(target, false);
+      }
+    });
 
     // =========================================================================
     // SLIDE 7: INTERATIVIDADE DO DIAGRAMA SVG DA TRÍADE CIA
@@ -1504,256 +1560,3 @@
           'Disponibilidade',
           'Confidencialidade',
           'Integridade'
-        ],
-        correct: 2,
-        explanation: 'Perfeito! A Integridade assegura que a informação permaneça exata, consistente e sem alterações não autorizadas (com apoio de backups, hashes e logs).'
-      },
-      {
-        question: '4. Você precisa dar um feedback delicado ou passar uma senha/dado confidencial para outro setor. Deve usar o Rádio Comunicador?',
-        options: [
-          'Sim, porque o rádio é o meio mais rápido.',
-          'Não — o rádio é apenas para avisos curtos, operacionais e imediatos, nunca assuntos confidenciais ou broncas.',
-          'Sim, desde que fale rápido para ninguém prestar atenção.'
-        ],
-        correct: 1,
-        explanation: 'Muito bem! O rádio comunicador é um canal aberto para comunicação operacional imediata e avisos curtos — jamais para dados confidenciais, broncas ou conversas longas.'
-      },
-      {
-        question: '5. O computador travou ou apresentou um comportamento suspeito de vírus/phishing. Qual a ação correta?',
-        options: [
-          'Reiniciar várias vezes e tentar instalar um antivírus gratuito da internet.',
-          'Ignorar o alerta e continuar trabalhando normalmente.',
-          'Acionar imediatamente o CPD pelo Ramal 220 ou WhatsApp (62) 9 9835-1405.'
-        ],
-        correct: 2,
-        explanation: 'Excelente! Diante de qualquer problema técnico ou suspeita de vírus/phishing, acione imediatamente o CPD (Ramal 220 ou WhatsApp (62) 9 9835-1405).'
-      },
-      {
-        question: '6. Durante uma pausa no expediente, você decide acessar suas redes sociais pessoais ou baixar um aplicativo particular no computador da empresa. Isso é permitido?',
-        options: [
-          'Sim, desde que seja rápido e não atrapalhe as entregas do dia.',
-          'Não — computadores e internet corporativa são de uso exclusivo profissional, sujeito a advertência, suspensão e outras sanções.',
-          'Sim, se você usar a aba anônima do navegador.'
-        ],
-        correct: 1,
-        explanation: 'Correto! Computadores e internet corporativa são recursos exclusivos para atividades profissionais. O uso pessoal durante o expediente é proibido e sujeito às sanções previstas nas normas internas.'
-      },
-      {
-        question: '7. Você precisa levar um documento impresso ou enviar um arquivo digital da empresa para o seu e-mail pessoal para terminar de revisar em casa. Qual o procedimento correto?',
-        options: [
-          'Enviar para o e-mail pessoal e apagar a mensagem depois de revisar.',
-          'Levar o documento impresso na mochila e devolver no dia seguinte.',
-          'Não retirar nem enviar — toda retirada de documentos físicos ou digitais exige autorização prévia da Diretoria.'
-        ],
-        correct: 2,
-        explanation: 'Exato! Toda retirada de documentos físicos ou digitais da empresa é proibida sem autorização prévia da Diretoria. O descumprimento viola a confidencialidade (LGPD) e pode gerar medidas disciplinares e responsabilização jurídica.'
-      }
-    ];
-
-    let quizIdx = 0;
-    let quizScore = 0;
-    let quizAnswered = false;
-
-    function renderQuizQuestion() {
-      const q = quizQuestions[quizIdx];
-      quizAnswered = false;
-
-      document.getElementById('quizProgressText').textContent = `Pergunta ${quizIdx + 1} de ${quizQuestions.length}`;
-      document.getElementById('quizProgressBar').style.width = `${((quizIdx + 1) / quizQuestions.length) * 100}%`;
-      document.getElementById('quizQuestion').textContent = q.question;
-
-      const optionsDiv = document.getElementById('quizOptions');
-      optionsDiv.innerHTML = '';
-
-      q.options.forEach((opt, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'quiz-option-btn w-full text-left p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm sm:text-base text-slate-200 transition flex items-start gap-3';
-        btn.innerHTML = `
-          <span class="w-6 h-6 rounded-md bg-white/10 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + i)}</span>
-          <span>${opt}</span>
-        `;
-        btn.onclick = () => handleQuizAnswer(i, btn);
-        optionsDiv.appendChild(btn);
-      });
-
-      const feedback = document.getElementById('quizFeedback');
-      feedback.classList.add('hidden');
-      feedback.className = 'hidden rounded-xl p-4 text-sm leading-relaxed';
-
-      const nextBtn = document.getElementById('quizNextBtn');
-      nextBtn.classList.add('hidden');
-      nextBtn.textContent = quizIdx === quizQuestions.length - 1 ? 'Ver Resultado Final →' : 'Próxima Pergunta →';
-    }
-
-    function handleQuizAnswer(selectedIdx, clickedBtn) {
-      if (quizAnswered) return;
-      quizAnswered = true;
-
-      const q = quizQuestions[quizIdx];
-      const allBtns = document.querySelectorAll('.quiz-option-btn');
-      const isCorrect = selectedIdx === q.correct;
-
-      if (isCorrect) quizScore++;
-
-      allBtns.forEach((btn, idx) => {
-        btn.disabled = true;
-        btn.classList.remove('hover:bg-white/10');
-        if (idx === q.correct) {
-          btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-white', 'font-semibold');
-        } else if (idx === selectedIdx && !isCorrect) {
-          btn.classList.add('bg-red-500/20', 'border-red-500', 'text-red-200');
-        } else {
-          btn.classList.add('opacity-50');
-        }
-      });
-
-      const feedback = document.getElementById('quizFeedback');
-      feedback.classList.remove('hidden');
-      if (isCorrect) {
-        feedback.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/40', 'text-emerald-200');
-        feedback.innerHTML = `<strong class="text-emerald-400">✓ Resposta Correta!</strong> ${q.explanation}`;
-      } else {
-        feedback.classList.add('bg-red-500/15', 'border', 'border-red-500/40', 'text-red-200');
-        feedback.innerHTML = `<strong class="text-red-400">✕ Atenção à regra:</strong> ${q.explanation}`;
-      }
-
-      document.getElementById('quizNextBtn').classList.remove('hidden');
-    }
-
-    function nextQuizQuestion() {
-      if (quizIdx < quizQuestions.length - 1) {
-        quizIdx++;
-        renderQuizQuestion();
-      } else {
-        showQuizResult();
-      }
-    }
-
-    function showQuizResult() {
-      document.getElementById('quizCard').classList.add('hidden');
-      const resultBox = document.getElementById('quizResult');
-      resultBox.classList.remove('hidden');
-
-      const passed = quizScore >= 5;
-      const badgeIcon = document.getElementById('quizBadgeIcon');
-      const title = document.getElementById('quizResultTitle');
-      const scoreText = document.getElementById('quizResultScore');
-      const desc = document.getElementById('quizResultDesc');
-
-      scoreText.textContent = `Você acertou ${quizScore} de ${quizQuestions.length} perguntas`;
-
-      if (passed) {
-        badgeIcon.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold bg-emerald-500/20 border border-emerald-500/50 text-emerald-400';
-        badgeIcon.textContent = '✓';
-        title.textContent = 'Aprovado na Integração CPD!';
-        desc.textContent = 'Excelente! Você demonstrou domínio das normas de Segurança da Informação e boas práticas do Grupo Evoluções.';
-      } else {
-        badgeIcon.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold bg-amber-500/20 border border-amber-500/50 text-amber-400';
-        badgeIcon.textContent = '!';
-        title.textContent = 'Revise as Políticas e Tente Novamente';
-        desc.textContent = 'Recomendamos revisar os slides de políticas de acesso, armazenamento, uso de internet e retirada de documentos para alcançar pelo menos 5/7.';
-      }
-    }
-
-    function resetQuiz() {
-      quizIdx = 0;
-      quizScore = 0;
-      document.getElementById('quizResult').classList.add('hidden');
-      document.getElementById('quizCard').classList.remove('hidden');
-      renderQuizQuestion();
-    }
-
-    // =========================================================================
-    // TELA CHEIA, COPIAR TELEFONE E TOAST
-    // =========================================================================
-    async function toggleFullscreen() {
-      try {
-        if (!document.fullscreenEnabled) {
-          showToast('Tela cheia indisponível nesta pré-visualização. Funcionará normalmente no GitHub Pages.');
-          return;
-        }
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (e) {
-        showToast('Tela cheia bloqueada neste ambiente. Use F11 ou abra no GitHub Pages.');
-      }
-    }
-
-    function copyPhone() {
-      const phone = '(62) 9 9835-1405';
-      const tempInput = document.createElement('input');
-      tempInput.value = phone;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('Número (62) 9 9835-1405 copiado!');
-      } catch (err) {
-        showToast('Não foi possível copiar automaticamente.');
-      }
-      document.body.removeChild(tempInput);
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 2500);
-    }
-
-    // =========================================================================
-    // ATALHOS DE TECLADO (COM PROTEÇÃO PARA O QUIZ) E SWIPE TOUCH
-    // =========================================================================
-    document.addEventListener('keydown', (e) => {
-      const activeTag = document.activeElement ? document.activeElement.tagName : '';
-      const isQuizButton = document.activeElement && document.activeElement.closest('#quizCard, #quizResult');
-
-      if (e.key === 'ArrowRight') {
-        if (indexModal.classList.contains('hidden')) {
-          e.preventDefault();
-          nextSlide();
-        }
-      } else if (e.key === ' ') {
-        if (indexModal.classList.contains('hidden') && !isQuizButton && activeTag !== 'BUTTON' && activeTag !== 'A') {
-          e.preventDefault();
-          nextSlide();
-        }
-      } else if (e.key === 'ArrowLeft') {
-        if (indexModal.classList.contains('hidden')) {
-          e.preventDefault();
-          prevSlide();
-        }
-      } else if (e.key.toLowerCase() === 'm') {
-        toggleMenu();
-      } else if (e.key.toLowerCase() === 'f') {
-        toggleFullscreen();
-      } else if (e.key === 'Escape' && !indexModal.classList.contains('hidden')) {
-        toggleMenu();
-      }
-    });
-
-    let touchStartX = 0;
-    document.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    document.addEventListener('touchend', (e) => {
-      const touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 55 && indexModal.classList.contains('hidden')) {
-        if (diff > 0) nextSlide();
-        else prevSlide();
-      }
-    }, { passive: true });
-
-    // Inicialização
-    buildIndex();
-    renderQuizQuestion();
-    updateSlideView();
-  </script>
-</body>
-</html>
